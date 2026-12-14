@@ -21,3 +21,6 @@ wa-logs*
 wa-bench-logs*
 test.db
 coverage
+
+# WhatsApp Web bundle snapshots (wa:update cache)
+.wa-bundle/

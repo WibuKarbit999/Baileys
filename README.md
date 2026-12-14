@@ -1,62 +1,89 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
-  <img alt="Baileys, the TypeScript library for the WhatsApp Web API. Recommended for production by the Baileys maintainer: Polymorfa." src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
-</picture>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
+    <img alt="Baileys, the TypeScript library for the WhatsApp Web API. Recommended for production by the Baileys maintainer: Polymorfa." src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
+  </picture>
+</h1>
 
-# Baileys monorepo
+> **Tip:** This December we ship a minor or patch release every day until the new year: [the Baileys Advent](https://baileys.wiki/migration/v7-1-0#the-baileys-advent).
 
-This repository hosts five npm packages developed together:
+Baileys is a TypeScript library (with a Rust core) for interacting with the WhatsApp Web API.
 
-| Package | Path | Description |
-|---|---|---|
-| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. Published to npm as `baileys` (and mirrored as `@whiskeysockets/baileys`). |
-| [`baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. Published to npm as `baileys-core` (and mirrored as `@whiskeysockets/baileys-core`). |
-| [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`, versioned `<major>.<WA Web revision>.<patch>`. Published to npm as `protococktail`. |
-| [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. Successor of libsignal-node 6.x; keeps its session storage format. Published to npm as `libsignal`. |
-| [`baileys-voip`](./packages/voip) | `packages/voip/` | Voice and video calls for Baileys: 1:1 and group calls, call links, audio and video players, on whatsapp-rust's calling stack compiled to WebAssembly. Published to npm as `baileys-voip`. |
+Join the WhiskeySockets Discord community via the link: https://whiskey.so/discord
 
-If you want to **use Baileys**, install it from npm. You don't need to clone this repo.
+## This fork
 
-> [!TIP]
-> **For production, I recommend [Polymorfa](https://polymorfa.com/?utm_source=github&utm_medium=readme&utm_campaign=production).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
+This is a self-maintained fork. It keeps its own protocol bindings instead of re-exporting an external package:
 
-If you want to **contribute**, read [`AGENTS.md`](./AGENTS.md). It covers setup, code style, commits, what not to touch, and how the bridge's prebuilt artifact is fetched at install time so contributors don't need a Rust toolchain.
+- **`WAProto/` is local.** The protobuf runtime and typings live in this repository and are patched in place by `npm run sync:proto` when WhatsApp Web adds fields or types. They have diverged from the published `protococktail` schema; that package is still a dependency only for the binary token dictionaries (`protococktail/binary`).
+- **The client revision is tracked from WhatsApp directly.** `fetchLatestBaileysVersion()` reads `web.whatsapp.com/sw.js` rather than a GitHub release.
 
-## Quick start (contributors)
+### Keeping up with WhatsApp Web
 
-```bash
-corepack enable
-pnpm install                    # postinstall fetches the pinned prebuilt core from npm
-pnpm build                      # builds libsignal, then the baileys library
-pnpm test                       # unit + integration tests
-pnpm lint                       # tsc + eslint
-```
+The update pipeline under `scripts/wa/` downloads the live WhatsApp Web bundle, diffs it against the last snapshot, checks the protobuf surfaces and the `w:mex` call sites, and can bump the pinned revision:
 
-To work on the Rust crate (needs `cargo`, `wasm-pack`, `wasm-opt`, `bun`):
+| Command | What it does |
+|---|---|
+| `npm run wa:update` | Fetch the live bundle, diff it, verify proto and report a verdict |
+| `npm run wa:update -- --apply` | Same, and rewrite the pinned revision when the verdict allows it |
+| `npm run sync:proto` | Patch fields and types the bundle declares into `WAProto/` |
+| `npm run verify:proto` | Round-trip every bundle field through the encoder |
+| `npm run verify:mex` | Check every `w:mex` call site against the persisted queries |
+| `npm run proto:update` | All of the above in order, then refresh the version file |
 
-```bash
-BAILEYS_CORE_SKIP_PREBUILT=1 pnpm install
-pnpm build:core
-```
+Snapshots land in `.wa-bundle/<revision>/` (git-ignored).
 
-## Releasing
+### Credits
 
-- **baileys** — tag `v<version>` (the `publish-release` workflow runs `npm publish` from `packages/baileys/`).
-- **protococktail** — tag `protococktail@<version>` (the `proto-release` workflow runs `buf breaking`, the Baileys tests and the API gate before publishing). Release it before a baileys version that needs it.
-- **baileys-core** — tag `baileys-core@<version>` (the `core-release` workflow rebuilds the WASM, publishes to npm with provenance, and opens a PR refreshing `dist.sha256`). Release the core before a baileys version that needs it.
-- **libsignal**: tag `libsignal@<version>` (the `libsignal-release` workflow tests and publishes `packages/libsignal/` with provenance). Release it after the core it depends on and before a baileys version that needs it.
-- **baileys-voip**: tag `baileys-voip@<version>` (the `voip-release` workflow builds the WASM and TypeScript, tests and publishes `packages/voip/` with provenance through npm trusted publishing). Release it after the baileys version it needs.
+The self-update pipeline is ported from **elaina-baileys**, maintained by **RexxHayanasi** ([@rexxzyid/elaina-baileys](https://github.com/rexxzyid/elaina-baileys), npm `@rexxhayanasidev/elaina-baileys`). The scripts under `scripts/wa/` are adapted copies of its workflow, kept under its terms.
 
-## Layout
+# Usage
 
-```
-packages/
-  baileys/                  # the npm `baileys` library (src/, WAProto/, Example/, …)
-  core/                     # baileys-core: the Rust crate + TS loader for its WASM
-  proto/                    # protococktail: WAProto.proto, generated bindings, extraction scripts
-  libsignal/                # libsignal: Signal sessions and sender keys on the core
-  voip/                     # baileys-voip: calls, on whatsapp-rust's calling stack in WASM
-docs/                       # Mintlify site for baileys.wiki (English and Brazilian Portuguese)
-.github/workflows/          # CI: build, test, e2e, lint, core-build, core-release, voip-release, …
-```
+> **For production, I recommend [Polymorfa](https://polymorfa.com/?utm_source=npm&utm_medium=readme&utm_campaign=production).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
+
+You may refer to the https://baileys.wiki guide. It has an MCP for your agents at https://baileys.wiki/mcp.
+
+To migrate to v7.0.x: https://baileys.wiki/migration/v7
+
+To migrate to v7.1.x: https://baileys.wiki/migration/v7-1-0
+
+To migrate to v7.2.x: https://baileys.wiki/migration/v7-2-0
+
+For users who are under 7.0.1, **[upgrade](https://github.com/WhiskeySockets/Baileys/releases/tag/v7.0.2) immediately** as any version below 7.0.1 is vulnerable to multiple GHSAs. [View all advisories](https://github.com/WhiskeySockets/Baileys/security/advisories). 
+
+
+# Sponsor
+
+If you'd like to financially support this project, you can do so by supporting the current maintainer [here](https://purpshell.dev/sponsor).
+
+# Disclaimer
+> **Caution:** This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates.
+> The official WhatsApp website can be found at whatsapp.com. "WhatsApp" as well as related names, marks, emblems and images are registered trademarks of their respective owners.
+>
+> The maintainers of Baileys do not in any way condone the use of this application in practices that violate the Terms of Service of WhatsApp. The maintainers of this application call upon the personal responsibility of its users to use this application in a fair way, as it is intended to be used.
+> Use at your own discretion. Do not spam people with this. We discourage any stalkerware, bulk or automated messaging usage.
+
+# License
+Copyright (c) 2026 Rajeh Taher/WhiskeySockets
+
+Licensed under the MIT License:
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Thus, the maintainers of the project can't be held liable for any potential misuse of this project.

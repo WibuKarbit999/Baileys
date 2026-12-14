@@ -1,7 +1,7 @@
 {
-	"name": "baileys",
+	"name": "Wibukarbit999/baileys",
 	"type": "module",
-	"version": "7.2.1",
+	"version": "1.0.0",
 	"description": "A WebSockets library for interacting with WhatsApp Web",
 	"keywords": [
 		"whatsapp",
@@ -13,7 +13,7 @@
 		"url": "git+https://github.com/WhiskeySockets/Baileys.git"
 	},
 	"license": "MIT",
-	"author": "Rajeh Taher",
+	"author": "WibuKarbit999",
 	"main": "lib/index.js",
 	"types": "lib/index.d.ts",
 	"files": [

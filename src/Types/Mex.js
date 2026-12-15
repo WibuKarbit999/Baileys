@@ -1,0 +1,45 @@
+export var XWAPaths;
+(function (XWAPaths) {
+    XWAPaths["xwa2_newsletter_create"] = "xwa2_newsletter_create";
+    XWAPaths["xwa2_newsletter_subscribers"] = "xwa2_newsletter_followers";
+    XWAPaths["xwa2_newsletter_view"] = "xwa2_newsletter_view";
+    XWAPaths["xwa2_newsletter_metadata"] = "xwa2_newsletter";
+    XWAPaths["xwa2_newsletter_admin_count"] = "xwa2_newsletter_admin";
+    XWAPaths["xwa2_newsletter_update_user_setting"] = "xwa2_newsletter_update_user_setting";
+    XWAPaths["xwa2_newsletter_follow"] = "xwa2_newsletter_follow";
+    XWAPaths["xwa2_newsletter_unfollow"] = "xwa2_newsletter_unfollow";
+    XWAPaths["xwa2_newsletter_join_v2"] = "xwa2_newsletter_join_v2";
+    XWAPaths["xwa2_newsletter_leave_v2"] = "xwa2_newsletter_leave_v2";
+    XWAPaths["xwa2_newsletter_change_owner"] = "xwa2_newsletter_change_owner";
+    XWAPaths["xwa2_newsletter_demote"] = "xwa2_newsletter_admin_demote";
+    XWAPaths["xwa2_newsletter_delete_v2"] = "xwa2_newsletter_delete_v2";
+    XWAPaths["xwa2_fetch_account_reachout_timelock"] = "xwa2_fetch_account_reachout_timelock";
+    XWAPaths["xwa2_message_capping_info"] = "xwa2_message_capping_info";
+    XWAPaths["xwa2_group_update_property"] = "xwa2_group_update_property";
+    XWAPaths["xwa_product_catalog_get_product_catalog"] = "xwa_product_catalog_get_product_catalog";
+    XWAPaths["xwa_product_catalog_get_collections"] = "xwa_product_catalog_get_collections";
+})(XWAPaths || (XWAPaths = {}));
+export var QueryIds;
+(function (QueryIds) {
+    QueryIds["CREATE"] = "25149874324715067";
+    QueryIds["UPDATE_METADATA"] = "24250201037901610";
+    QueryIds["METADATA"] = "27456920720571478";
+    QueryIds["SUBSCRIBERS"] = "27472091235714801";
+    QueryIds["FOLLOW"] = "24404358912487870";
+    QueryIds["UNFOLLOW"] = "9767147403369991";
+    QueryIds["MUTE"] = "31938993655691868";
+    QueryIds["UNMUTE"] = "31938993655691868";
+    QueryIds["UPDATE_USER_SETTING"] = "31938993655691868";
+    QueryIds["ADMIN_COUNT"] = "26278439461859188";
+    QueryIds["CHANGE_OWNER"] = "9546742745432473";
+    QueryIds["DEMOTE"] = "9880997548630971";
+    QueryIds["DELETE"] = "30062808666639665";
+    QueryIds["REACHOUT_TIMELOCK"] = "23983697327930364";
+    QueryIds["MESSAGE_CAPPING_INFO"] = "27910975521856601";
+    /** WAWebMexUpdateGroupPropertyJobMutation */
+    QueryIds["GROUP_UPDATE_PROPERTY"] = "9418211574894172";
+    /** WAWebQueryCatalogQuery */
+    QueryIds["CATALOG"] = "29516483177936279";
+    /** WAWebQueryProductCollectionsQuery */
+    QueryIds["CATALOG_COLLECTIONS"] = "29398139243143451";
+})(QueryIds || (QueryIds = {}));

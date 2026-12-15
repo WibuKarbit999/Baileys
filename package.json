@@ -14,11 +14,11 @@
 	},
 	"license": "MIT",
 	"author": "WibuKarbit999",
-	"main": "lib/index.js",
-	"types": "lib/index.d.ts",
+	"main": "src/index.js",
+	"types": "src/index.d.ts",
 	"files": [
-		"lib/**/*.js",
-		"lib/**/*.d.ts",
+		"src/**/*.js",
+		"src/**/*.d.ts",
 		"WAProto/index.js",
 		"WAProto/index.d.ts",
 		"engine-requirements.js"

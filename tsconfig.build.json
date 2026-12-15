@@ -1,12 +1,15 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "noEmit": false,
-    "allowImportingTsExtensions": false,
-    "outDir": "src",
-    "declaration": true,
-    "declarationMap": false,
-    "sourceMap": false
-  },
-  "exclude": ["node_modules","src/__tests__"]
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"noEmitOnError": false,
+		"allowImportingTsExtensions": false,
+		"rootDir": "./src",
+		"outDir": "src",
+		"declaration": true,
+		"declarationMap": false,
+		"sourceMap": false
+	},
+	"include": ["src/**/*.ts"],
+	"exclude": ["node_modules", "src/__tests__", "src/**/*.test.ts", "src/**/*.test-e2e.ts"]
 }

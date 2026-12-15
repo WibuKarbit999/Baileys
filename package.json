@@ -18,9 +18,8 @@
 	"types": "src/index.d.ts",
 	"files": [
 		"src/**/**",
-		"src/**/**s",
 		"WAProto/index.js",
-		"WAProto/index.ts",
+		"WAProto/index.d.ts",
 		"engine-requirements.js"
 	],
 	"scripts": {
@@ -50,7 +49,8 @@
 		"verify:mex": "node scripts/wa/verifymex.mjs",
 		"sync:tokens": "node scripts/wa/synctokens.mjs",
 		"check:tokens": "node scripts/wa/synctokens.mjs --check",
-		"proto:update": "npm run sync:proto && npm run verify:proto && npm run verify:mex && npm run sync:tokens && npm run wa:update -- --apply --keep 2 && npm run update:version"
+		"proto:update": "npm run sync:proto && npm run verify:proto && npm run verify:mex && npm run sync:tokens && npm run wa:update -- --apply --keep 2 && npm run update:version",
+		"prepare": "npm run build"
 	},
 	"dependencies": {
 		"@cacheable/node-cache": "^1.4.0",

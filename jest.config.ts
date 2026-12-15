@@ -35,9 +35,7 @@ const config: Config = {
 			},
 		],
 	},
-	transformIgnorePatterns: [
-		'node_modules/(?!(protococktail|long|@types/long|baileys-core)/)',
-	],
+	transformIgnorePatterns: ['node_modules/(?!(long|@types/long|baileys-core)/)']
 }
 
 export default config

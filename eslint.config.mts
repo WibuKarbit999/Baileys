@@ -22,6 +22,7 @@ export default defineConfig([globalIgnores([
     "**/.eslintrc.json",
     "src/WABinary/index.ts",
     "**/WAProto",
+    "src/Defaults/wap-dict.ts",
     "Example/example.ts",
     "**/docs",
 ]),
@@ -69,5 +70,14 @@ export default defineConfig([globalIgnores([
         "@typescript-eslint/no-unused-vars": ["error", {
             caughtErrors: "none",
         }],
+    },
+}, {
+    // MessageBuilder V4.7 adalah port langsung dari elaina-baileys. Gaya aslinya memakai
+    // `==` untuk pembanding string dan `== null` untuk nullish check; menulis ulang
+    // perbandingan itu berisiko mengubah semantik, jadi aturannya dimatikan di sini saja.
+    files: ["src/MessageBuilder/**/*.ts"],
+    rules: {
+        eqeqeq: "off",
+        "max-depth": "off",
     },
 }]);

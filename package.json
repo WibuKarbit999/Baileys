@@ -34,7 +34,11 @@
 		"lint": "tsc --noEmit && eslint src --ext .js,.ts",
 		"lint:fix": "npm run format && npm run lint -- --fix",
 		"prepack": "npm run build",
-		"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --testMatch '**/*.test.ts'",
+		"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --maxWorkers=1 --workerIdleMemoryLimit=400MB --testMatch '**/*.test.ts'",
+		"test:utils": "node --experimental-vm-modules node_modules/jest/bin/jest.js --maxWorkers=1 --workerIdleMemoryLimit=400MB src/__tests__/Utils",
+		"test:socket": "node --experimental-vm-modules node_modules/jest/bin/jest.js --maxWorkers=1 --workerIdleMemoryLimit=400MB src/__tests__/Socket",
+		"test:proto": "node --experimental-vm-modules node_modules/jest/bin/jest.js --maxWorkers=1 --workerIdleMemoryLimit=400MB src/__tests__/WAProto",
+		"test:signal": "node --experimental-vm-modules node_modules/jest/bin/jest.js --maxWorkers=1 --workerIdleMemoryLimit=400MB src/__tests__/Signal",
 		"test:e2e": "NODE_TLS_REJECT_UNAUTHORIZED=0 node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --forceExit --testMatch '**/*.test-e2e.ts'",
 		"update:version": "tsx ./scripts/update-version.ts",
 		"wa:update": "node scripts/wa/waupdate.mjs",
@@ -44,7 +48,9 @@
 		"check:proto": "node scripts/wa/checkproto.mjs",
 		"sync:proto": "node scripts/wa/syncproto.mjs",
 		"verify:mex": "node scripts/wa/verifymex.mjs",
-		"proto:update": "npm run sync:proto && npm run verify:proto && npm run verify:mex && npm run wa:update -- --apply --keep 2 && npm run update:version"
+		"sync:tokens": "node scripts/wa/synctokens.mjs",
+		"check:tokens": "node scripts/wa/synctokens.mjs --check",
+		"proto:update": "npm run sync:proto && npm run verify:proto && npm run verify:mex && npm run sync:tokens && npm run wa:update -- --apply --keep 2 && npm run update:version"
 	},
 	"dependencies": {
 		"@cacheable/node-cache": "^1.4.0",
@@ -56,7 +62,6 @@
 		"lru-cache": "^11.1.0",
 		"pino": "^9.6",
 		"protobufjs": "^7.6.6",
-		"protococktail": "3.1058448691.0",
 		"ws": "^8.21.0"
 	},
 	"devDependencies": {
@@ -69,6 +74,8 @@
 		"@typescript-eslint/eslint-plugin": "^8.74.0",
 		"@typescript-eslint/parser": "^8.74.0",
 		"@whiskeysockets/eslint-config": "^1.0.0",
+		"audio-decode": "^2.2.3",
+		"baileys-old": "npm:baileys@7.0.0-rc14",
 		"better-sqlite3": "^12.11.1",
 		"conventional-changelog": "^7.1.1",
 		"conventional-changelog-angular": "^8.0.0",
@@ -79,7 +86,7 @@
 		"jimp": "^1.6.1",
 		"jiti": "^2.4.2",
 		"json": "^11.0.0",
-		"link-preview-js": "^4.0.4",
+		"link-preview-js": "^3.2.0",
 		"lru-cache": "^11.1.0",
 		"open": "^8.4.2",
 		"pino-pretty": "^13.1.1",

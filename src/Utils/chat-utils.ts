@@ -314,7 +314,7 @@ export const decodeSyncdMutations = async (
 
 		let syncAction: proto.ISyncActionData
 		try {
-			// keeps the group history toggle field, which protococktail does not decode
+			// keeps the group history toggle field, which the generic proto decode would drop
 			syncAction = decodeSyncActionData(result)
 		} catch {
 			// decrypted but not a SyncActionData — skip this record like a decrypt failure,

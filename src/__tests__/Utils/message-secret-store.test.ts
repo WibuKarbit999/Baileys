@@ -5,8 +5,8 @@ import { mkdtemp, readdir, rm } from 'fs/promises'
 import { tmpdir } from 'os'
 import { dirname, join } from 'path'
 import P from 'pino'
-import type { proto } from '../../../WAProto/index.js'
 import { fileURLToPath } from 'url'
+import type { proto } from '../../../WAProto/index.js'
 import type {
 	BaileysEventEmitter,
 	MessageSecretRecord,
@@ -27,7 +27,7 @@ type AddonVector = { name: string; secret: string; iv: string; ciphertext: strin
 
 const here = dirname(fileURLToPath(import.meta.url))
 const kat: { addon: AddonVector[] } = JSON.parse(
-	readFileSync(join(here, '../../../../core/test/fixtures/message-secret-kat.json'), 'utf8')
+	readFileSync(join(here, '../fixtures/message-secret-kat.json'), 'utf8')
 )
 const b = (hex: string) => Buffer.from(hex, 'hex')
 const vote = kat.addon.find(v => v.name === 'poll-vote-lid')!

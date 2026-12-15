@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals'
 import { importLegacySessionRecordV1 } from 'baileys-core'
 import { isLegacySessionRecord, type LegacySessionRecord, toTypedRecord } from 'libsignal/session-format'
-import { createRequire } from 'node:module'
 import P from 'pino'
 import { makeLibSignalRepository } from '../../Signal/libsignal'
 import type { SignalAuthState, SignalDataSet, SignalDataTypeMap, SignalKeyStore } from '../../Types'
@@ -10,6 +9,7 @@ import { Curve, generateSignalPubKey } from '../../Utils/crypto'
 import { MISSING_KEYS_ERROR_TEXT } from '../../Utils/decode-wa-message'
 import { BufferJSON } from '../../Utils/generics'
 import fixture from '../fixtures/legacy-session-rc9.json'
+import { releaseBaileysRequire } from '../helpers/release-baileys'
 
 type Data = Record<string, Record<string, unknown>>
 type OldChain = { chainKey: { counter: number }; messageKeys: Record<string, Buffer> }
@@ -38,8 +38,7 @@ type OldProtobuf = {
 	WhisperMessage: { decode(bytes: Uint8Array): { counter: number; ephemeralKey: Buffer } }
 }
 
-const require = createRequire(import.meta.resolve('baileys-core'))
-const requireRelease = createRequire(require.resolve('baileys'))
+const requireRelease = releaseBaileysRequire()
 const old = requireRelease('libsignal') as OldEngine
 const protobuf = requireRelease('libsignal/src/protobufs.js') as OldProtobuf
 const logger = P({ level: 'silent' })

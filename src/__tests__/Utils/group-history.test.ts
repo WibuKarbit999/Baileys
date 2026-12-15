@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals'
 import { createHmac, hkdfSync } from 'crypto'
 import { promises as fs } from 'fs'
-import { proto } from '../../../WAProto/index.js'
 import { inflateSync } from 'zlib'
+import { proto } from '../../../WAProto/index.js'
 import type { WAMessage } from '../../Types'
 import type { GroupHistoryMessage } from '../../Utils/group-history'
 import {

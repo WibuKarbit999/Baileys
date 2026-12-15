@@ -12,7 +12,7 @@ export const GroupHistoryToggleMode = {
 
 export type GroupHistoryToggleAction = proto.SyncActionValue.IGroupHistoryToggleAction
 
-/** protococktail has `SyncActionValue.groupHistoryToggleAction` (field 97) since 2.1057788672.0 */
+/** `SyncActionValue.groupHistoryToggleAction` is field 97; WAProto may lag behind it */
 export type SyncActionValueWithGroupHistoryToggle = proto.ISyncActionValue
 
 export const decodeSyncActionData = (bytes: Uint8Array): proto.ISyncActionData => proto.SyncActionData.decode(bytes)

@@ -1,7 +1,7 @@
 import { Boom } from '@hapi/boom'
 import { createHash, createHmac } from 'crypto'
-import { proto } from '../../WAProto/index.js'
 import { deflateSync, inflateSync } from 'zlib'
+import { proto } from '../../WAProto/index.js'
 import type { PollAddOptionMessage, WAMessage, WAMessageKey } from '../Types'
 import type { BinaryNode } from '../WABinary'
 import { areJidsSameUser, isJidGroup, jidNormalizedUser } from '../WABinary'
@@ -44,7 +44,7 @@ export const GROUP_HISTORY_MAX_RECORDS = 5_000
 export const GROUP_HISTORY_MAX_INFLATED_BYTES = 64 * 1024 * 1024
 
 /** one `UnCountedAssociatedMessageList` of a bundle (WAWebProtobufsGroupHistory.pb) */
-/** a bundled message; `pollAddOption` holds Message field 121, which protococktail drops */
+/** a bundled message; `pollAddOption` holds Message field 121, which WAProto does not declare yet */
 export type GroupHistoryMessage = proto.IWebMessageInfo & { pollAddOption?: PollAddOptionMessage }
 
 export type GroupHistoryAssociatedMessageList = {
@@ -55,7 +55,7 @@ export type GroupHistoryAssociatedMessageList = {
 
 /**
  * The plaintext of a group history bundle, `GroupHistory` in WAWebProtobufsGroupHistory.pb.
- * protococktail does not ship this message yet, so it is coded by hand here.
+ * WAProto does not declare this message yet, so it is coded by hand here.
  */
 export type GroupHistory = {
 	/** messages in the time window, newest first */
@@ -67,7 +67,7 @@ export type GroupHistory = {
 	themeMessage?: proto.IWebMessageInfo
 }
 
-/** MessageAssociation.AssociationType.POLL_ADD_OPTION, newer than protococktail's enum */
+/** MessageAssociation.AssociationType.POLL_ADD_OPTION, newer than WAProto's enum */
 const POLL_ADD_OPTION_ASSOCIATION = 20
 
 /** Message field number of `pollAddOptionMessage` */
@@ -746,7 +746,7 @@ export const processGroupHistoryBundle = (
 		}
 
 		const t = toNumber(m.messageTimestamp)
-		if (isExpiredDisappearingMessage(m as WAMessage, now)) {
+		if (isExpiredDisappearingMessage(m, now)) {
 			continue
 		}
 
@@ -773,7 +773,7 @@ export const processGroupHistoryBundle = (
 
 		// WA Web does not read these keys from a bundle yet; rewritten so they point at the imported parents
 		const author = m.key?.fromMe ? bundleSender : participant
-		const pollAddOption = (m as GroupHistoryMessage).pollAddOption
+		const pollAddOption = m.pollAddOption
 		const rawPollKey = pollAddOption?.pollCreationMessageKey
 		// an ID-only poll key refers to the poll the list hangs off, which names the real author
 		const pollKey = rawPollKey

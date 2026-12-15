@@ -1,89 +1,96 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
-    <img alt="Baileys, the TypeScript library for the WhatsApp Web API. Recommended for production by the Baileys maintainer: Polymorfa." src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
-  </picture>
+<h1 align="center">
+  <img src="Media/readme-banner.svg" alt="Baileys: library WhatsApp Web API dalam TypeScript" width="960">
 </h1>
 
-> **Tip:** This December we ship a minor or patch release every day until the new year: [the Baileys Advent](https://baileys.wiki/migration/v7-1-0#the-baileys-advent).
+<p align="center">
+  <b>Baileys</b> adalah library TypeScript (dengan inti Rust) untuk berinteraksi dengan WhatsApp Web API.
+  Repo ini dikelola sendiri oleh <a href="https://github.com/WibuKarbit999">WibuKarbit999</a>.
+</p>
 
-Baileys is a TypeScript library (with a Rust core) for interacting with the WhatsApp Web API.
+<p align="center">
+  <a href="PANDUAN.md">Panduan</a> ·
+  <a href="#pemakaian">Pemakaian</a> ·
+  <a href="#menjaga-versi-whatsapp-web">Update WhatsApp Web</a> ·
+  <a href="#lisensi">Lisensi</a>
+</p>
 
-Join the WhiskeySockets Discord community via the link: https://whiskey.so/discord
+## Apa ini
 
-## This fork
+Baileys berbicara langsung ke protokol WhatsApp Web lewat WebSocket biner (Noise/protobuf), tanpa browser atau Selenium. Dipakai untuk bot, integrasi, dan otomasi yang sah.
 
-This is a self-maintained fork. It keeps its own protocol bindings instead of re-exporting an external package:
+Fork ini mandiri dan tidak mengekspor ulang paket eksternal:
 
-- **`WAProto/` is local.** The protobuf runtime and typings live in this repository and are patched in place by `npm run sync:proto` when WhatsApp Web adds fields or types. They have diverged from the published `protococktail` schema; that package is still a dependency only for the binary token dictionaries (`protococktail/binary`).
-- **The client revision is tracked from WhatsApp directly.** `fetchLatestBaileysVersion()` reads `web.whatsapp.com/sw.js` rather than a GitHub release.
+- **`WAProto/` ada di dalam repo ini.** Runtime protobuf dan typings-nya ikut di repository, dan ditambal langsung oleh `npm run sync:proto` saat WhatsApp Web menambah field atau tipe. Kamus token WABinary juga sudah di-vendor (`src/Defaults/wap-dict.ts`, diperbarui lewat `npm run sync:tokens`), jadi tidak perlu paket protobuf atau client-data eksternal.
+- **Revisi klien dilacak langsung dari WhatsApp.** `fetchLatestBaileysVersion()` membaca `web.whatsapp.com/sw.js`, bukan rilis GitHub.
 
-### Keeping up with WhatsApp Web
+Dokumentasi lengkap ada di **[PANDUAN.md](PANDUAN.md)**.
 
-The update pipeline under `scripts/wa/` downloads the live WhatsApp Web bundle, diffs it against the last snapshot, checks the protobuf surfaces and the `w:mex` call sites, and can bump the pinned revision:
+## Menjaga versi WhatsApp Web
 
-| Command | What it does |
+Pipeline update di `scripts/wa/` mengunduh bundle WhatsApp Web yang live, membandingkannya dengan snapshot terakhir, memeriksa permukaan protobuf dan situs pemanggilan `w:mex`, lalu bisa menaikkan revisi yang di-pin:
+
+| Perintah | Fungsinya |
 |---|---|
-| `npm run wa:update` | Fetch the live bundle, diff it, verify proto and report a verdict |
-| `npm run wa:update -- --apply` | Same, and rewrite the pinned revision when the verdict allows it |
-| `npm run sync:proto` | Patch fields and types the bundle declares into `WAProto/` |
-| `npm run verify:proto` | Round-trip every bundle field through the encoder |
-| `npm run verify:mex` | Check every `w:mex` call site against the persisted queries |
-| `npm run proto:update` | All of the above in order, then refresh the version file |
+| `npm run wa:update` | Ambil bundle live, diff, verifikasi proto, dan laporkan verdict |
+| `npm run wa:update -- --apply` | Sama, plus menulis ulang revisi yang di-pin jika verdict mengizinkan |
+| `npm run sync:proto` | Tambal field dan tipe yang dideklarasikan bundle ke `WAProto/` |
+| `npm run verify:proto` | Round-trip setiap field bundle lewat encoder |
+| `npm run verify:mex` | Periksa setiap pemanggilan `w:mex` terhadap persisted query |
+| `npm run sync:tokens` | Perbarui kamus token WABinary dari bundle |
+| `npm run proto:update` | Semua di atas berurutan, lalu perbarui file versi |
 
-Snapshots land in `.wa-bundle/<revision>/` (git-ignored).
+Snapshot disimpan di `.wa-bundle/<revisi>/` (di-ignore git).
 
-### Credits
+## Pemakaian
 
-The self-update pipeline is ported from **elaina-baileys**, maintained by **RexxHayanasi** ([@rexxzyid/elaina-baileys](https://github.com/rexxzyid/elaina-baileys), npm `@rexxhayanasidev/elaina-baileys`). The scripts under `scripts/wa/` are adapted copies of its workflow, kept under its terms.
+```bash
+npm install
+```
 
-# Usage
+Contoh dasar mengirim pesan:
 
-> **For production, I recommend [Polymorfa](https://polymorfa.com/?utm_source=npm&utm_medium=readme&utm_campaign=production).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
+```ts
+import makeWASocket, { useMultiFileAuthState } from 'baileys'
 
-You may refer to the https://baileys.wiki guide. It has an MCP for your agents at https://baileys.wiki/mcp.
+const { state, saveCreds } = await useMultiFileAuthState('auth_info')
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+```
 
-To migrate to v7.0.x: https://baileys.wiki/migration/v7
+Untuk menghubungkan ke WhatsApp asli, baca **[PANDUAN.md](PANDUAN.md)**.
 
-To migrate to v7.1.x: https://baileys.wiki/migration/v7-1-0
+## Test
 
-To migrate to v7.2.x: https://baileys.wiki/migration/v7-2-0
+Suite test dijalankan bertahap supaya tidak kehabisan memori di mesin kecil:
 
-For users who are under 7.0.1, **[upgrade](https://github.com/WhiskeySockets/Baileys/releases/tag/v7.0.2) immediately** as any version below 7.0.1 is vulnerable to multiple GHSAs. [View all advisories](https://github.com/WhiskeySockets/Baileys/security/advisories). 
+```bash
+npm run test:utils     # test utilitas
+npm run test:socket    # test socket
+npm run test:signal    # test Signal (termasuk rollback ke rilis lama)
+npm run test:proto     # test WAProto
+npm run test:e2e       # test end-to-end (butuh mock server)
+```
 
+Semua suite memakai `--maxWorkers=1 --workerIdleMemoryLimit=400MB` supaya aman di VPS kecil.
 
-# Sponsor
+Beberapa test butuh paket tambahan yang sudah ada di `devDependencies`:
 
-If you'd like to financially support this project, you can do so by supporting the current maintainer [here](https://purpshell.dev/sponsor).
+- `audio-decode` — wajib untuk test waveform/durasi audio dan voice note.
+- `baileys-old` (alias `baileys@7.0.0-rc14`) — dipakai test rollback/legacy-backlog sebagai pembanding rilis lama.
+- `better-sqlite3`, `jimp`, `sharp`, `link-preview-js` — peer opsional yang dipakai sebagian jalur media dan auth.
 
-# Disclaimer
-> **Caution:** This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates.
-> The official WhatsApp website can be found at whatsapp.com. "WhatsApp" as well as related names, marks, emblems and images are registered trademarks of their respective owners.
+## Kredit
+
+Pipeline self-update diadaptasi dari **elaina-baileys** yang dikelola **RexxHayanasi** ([@rexxzyid/elaina-baileys](https://github.com/rexxzyid/elaina-baileys), npm `@rexxhayanasidev/elaina-baileys`). Skrip di `scripts/wa/` adalah salinan yang disesuaikan dari workflow tersebut, tetap di bawah ketentuannya. Detail lengkap ada di [NOTICE](NOTICE) dan [LICENSE](LICENSE).
+
+## Lisensi
+
+Dirilis di bawah **MIT License**. Teks lengkap ada di [LICENSE](LICENSE).
+
+---
+
+> **Disclaimer:** Proyek ini tidak berafiliasi dengan, tidak diasosiasikan dengan, tidak diotorisasi oleh, dan tidak didukung oleh WhatsApp atau anak perusahaannya. "WhatsApp" dan nama/merek terkait adalah merek dagang pemiliknya masing-masing.
 >
-> The maintainers of Baileys do not in any way condone the use of this application in practices that violate the Terms of Service of WhatsApp. The maintainers of this application call upon the personal responsibility of its users to use this application in a fair way, as it is intended to be used.
-> Use at your own discretion. Do not spam people with this. We discourage any stalkerware, bulk or automated messaging usage.
-
-# License
-Copyright (c) 2026 Rajeh Taher/WhiskeySockets
-
-Licensed under the MIT License:
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Thus, the maintainers of the project can't be held liable for any potential misuse of this project.
+> Maintainer tidak mendukung penggunaan aplikasi ini untuk melanggar Terms of Service WhatsApp. Gunakan dengan tanggung jawab sendiri. Jangan spam. Penggunaan stalkerware, pesan massal, atau otomasi yang melanggar aturan sangat tidak dianjurkan.
+>
+> Fork ini dikelola **WibuKarbit999** dan memakai pipeline update bundle WhatsApp Web. Versi bundle WhatsApp Web yang dipakai dapat dilihat di `src/Defaults/baileys-version.json`.

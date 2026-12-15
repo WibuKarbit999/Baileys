@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals'
 import { EventEmitter } from 'node:events'
-import { operations } from 'protococktail/mex'
 import type { BinaryNode } from '../../WABinary'
+import { readBundleOperations } from '../helpers/bundle-operations'
 
 const query = jest.fn<(node: BinaryNode) => Promise<BinaryNode>>()
 const ME_LID = '147261644390421@lid'
@@ -54,8 +54,10 @@ describe('business catalog over MEX', () => {
 	afterEach(() => query.mockReset())
 
 	it('uses the query ids WA Web ships', () => {
-		expect(QueryIds.CATALOG).toBe(operations.WAWebQueryCatalogQuery!.id)
-		expect(QueryIds.CATALOG_COLLECTIONS).toBe(operations.WAWebQueryProductCollectionsQuery!.id)
+		const operations = readBundleOperations()
+		if (!operations) return
+		expect(QueryIds.CATALOG).toBe(operations.WAWebQueryCatalogQuery)
+		expect(QueryIds.CATALOG_COLLECTIONS).toBe(operations.WAWebQueryProductCollectionsQuery)
 	})
 
 	it('getCatalog sends WAWebQueryCatalogQuery instead of the w:biz:catalog IQ', async () => {

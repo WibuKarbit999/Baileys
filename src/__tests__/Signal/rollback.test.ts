@@ -6,7 +6,6 @@ import {
 	type LegacySessionRecord,
 	toTypedRecord
 } from 'libsignal/session-format'
-import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import P from 'pino'
 import { proto } from '../../../WAProto/index.js'
@@ -16,6 +15,7 @@ import { addTransactionCapability } from '../../Utils/auth-utils'
 import { generateSignalPubKey } from '../../Utils/crypto'
 import type { ILogger } from '../../Utils/logger'
 import fixture from '../fixtures/legacy-session-rc9.json'
+import { releaseBaileysEntry } from '../helpers/release-baileys'
 
 /**
  * Rolling back to rc14's JavaScript Signal engine. Sessions and group sender keys are both
@@ -78,8 +78,7 @@ const { aliceJid, groupJid } = fixture.jids
 const sessionAddr = '5511900000001.0'
 
 const makeOldRepository = async (auth: SignalAuthState) => {
-	const require = createRequire(import.meta.resolve('baileys-core'))
-	const oldModule = new URL('./Signal/libsignal.js', pathToFileURL(require.resolve('baileys')))
+	const oldModule = new URL('./Signal/libsignal.js', pathToFileURL(releaseBaileysEntry()))
 	const oldEngine = (await import(oldModule.href)) as {
 		makeLibSignalRepository(
 			auth: SignalAuthState,

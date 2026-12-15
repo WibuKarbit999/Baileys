@@ -178,15 +178,12 @@ const resolveSpec = spec => {
 	return `${name}@${version}`
 }
 
-// `localDeps` are the workspace packages the candidate is installed with (protococktail,
-// libsignal, baileys-core). The baseline gets the same tarballs. Its manifest uses
+// `localDeps` are the packages the candidate is installed with (libsignal, baileys-core).
+// The baseline gets the same tarballs. Its manifest uses
 // caret ranges, so installed alone it would take whatever is newest on npm, while the candidate
-// uses the workspace copy. protococktail is published from the nightly update PR before that PR
-// is merged, so the two sides would compare two protococktail revisions and report every `proto`
-// change as a Baileys break. A consumer of either release resolves the same range to the same
-// version, so holding these packages equal compares Baileys' own surface. When the baseline's
-// range does not accept the workspace version (a new major), npm nests the version the baseline
-// asks for under it, and the difference is still reported.
+// uses the installed copy. Holding these packages equal compares Baileys' own surface. When the
+// baseline's range does not accept the installed version (a new major), npm nests the version the
+// baseline asks for under it, and the difference is still reported.
 const prepareBaseline = (localDeps = []) => {
 	const spec = resolveSpec(args.baseline ?? config.baseline)
 	const dir = join(workDir, 'baseline', spec.replace(/[^\w.@-]+/g, '_'))

@@ -1,4 +1,4 @@
-import { doubleByteTokens, singleByteTokens } from 'protococktail/binary'
+import { DOUBLE_BYTE_TOKENS as doubleByteTokens, SINGLE_BYTE_TOKENS as singleByteTokens } from '../Defaults/wap-dict'
 
 export const TAGS = {
 	LIST_EMPTY: 0,
@@ -21,8 +21,8 @@ export const TAGS = {
 }
 
 /**
- * The WABinary token dictionaries come from WhatsApp Web (WAWapDict) through protococktail, which
- * refreshes them with every client revision.
+ * The WABinary token dictionaries come from WhatsApp Web (WAWapDict), vendored in Defaults/wap-dict
+ * and refreshed with npm run sync:tokens whenever the client revision moves.
  */
 export const DOUBLE_BYTE_TOKENS = doubleByteTokens
 

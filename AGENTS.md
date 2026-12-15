@@ -15,50 +15,26 @@ The library is **dual-use**: legitimate automation, bots, and integrations on on
 This is a pnpm monorepo with five published packages:
 
 ```text
-packages/
-  baileys/                         The npm `baileys` library
-    src/
-      Socket/                      High-level socket — chats, groups, messages send/recv, newsletter, USync
-      Signal/                      Signal Protocol session/sender-key wrapping over the core (WASM)
-      Utils/                       Decoding, media, auth state, retry, app-state sync, generics
-      Types/                       Public TypeScript types — touching these is a public-API change
-      WABinary/                    Binary node encoding/decoding
-      WAUSync/                     USync query protocols
-      Defaults/                    Constants (WA Web version, baileys version, default config)
-      __tests__/                   Jest unit + integration tests; e2e tests live in __tests__/e2e
-    WAProto/                       Compatibility entry point for legacy protobuf imports
-    Example/                       Reference implementation in example.ts
-    scripts/                       Per-package automation (version bumps, etc.)
-  core/                            The npm `baileys-core` package (Rust → WASM),
-                                   formerly published by its author as `whatsapp-rust-bridge`
-    src/                           Rust crate
-    ts/                            TypeScript wrapper that boots WASM (SIMD probe + fallback)
-    scripts/                       build-wasm.mjs, fetch-prebuilt.mjs (postinstall)
-    test/                          Jest-driven crate tests
-    benches/                       Mitata benchmarks
-  proto/                           The npm `protococktail` package: WAProto.proto, generated
-                                   bindings, revision metadata, extraction scripts
-  libsignal/                       The npm `libsignal` package: Signal sessions and sender keys
-                                   over a store interface, built on the core (successor of
-                                   libsignal-node 6.x, same session storage format)
-  voip/                            The npm `baileys-voip` package: voice and video calls on
-                                   whatsapp-rust's calling stack compiled to WebAssembly
-docs/                              Mintlify site for baileys.wiki (English and Brazilian Portuguese)
-  docs.json                        Site configuration and navigation
-  pt-BR/                           Brazilian Portuguese page mirrors
-  api-reference/                   Generated API reference
-  voip-reference/                  Generated baileys-voip reference
-.github/workflows/                 CI — lint, test, e2e, build, core-build, core-release, release
+src/ The library: Socket/, Signal/, Utils/, Types/, WABinary/, WAUSync/, Defaults/
+WAProto/ Local protobuf runtime and typings, patched by scripts/wa/
+scripts/wa/ The WhatsApp Web self-update pipeline (bundle, proto, MEX, tokens)
+scripts/ Other automation (version bumps, api gate)
+Example/ Reference implementation in example.ts
+docs/ Mintlify site for baileys.wiki (English and Brazilian Portuguese)
 ```
 
-The protobuf bindings live in `packages/proto` (npm `protococktail`, versioned `<major>.<WA Web revision>.<patch>`). `packages/proto/index.js` and `index.d.ts` are generated; regenerate with `pnpm --filter protococktail generate` rather than editing by hand. See `packages/proto/README.md` for updating to a new revision and the release gate.
 
-protococktail versioning rules. Baileys depends on it with a caret range (`^<major>`), so every protococktail release reaches existing Baileys users without a Baileys release:
+The protobuf bindings live in `WAProto/`, vendored in this repository rather than re-exported from an external package. `WAProto/index.js` and `index.d.ts` are patched in place by `npm run sync:proto`; do not hand-edit them.
 
-- **The major goes up when Baileys fails against a new schema.** If the Baileys type check, build or tests fail against a new revision, that revision is `<major + 1>.<revision>.0` (`packages/proto/scripts/bump-major.mjs`). Adapt Baileys in the same PR and move it to `^<major + 1>`. Never publish a schema that breaks Baileys on the current major. Field renames count: protobufjs encodes and decodes by field name, so a rename silently drops the field at runtime.
-- **The update PR has to pass CI before it is done.** `update-proto.yml` opens it with `PERSONAL_TOKEN` so the full CI runs. Nothing merges on its own: a maintainer reviews and merges it once CI passes. If CI fails, bump the major and fix Baileys in the same PR, by hand.
-- **Publish only from `master`, after the update PR is merged.** The merge is the approval: `tag-proto.yml` tags `protococktail@<version>` on the merge commit when `packages/proto/package.json` changes. Never publish from a PR branch or dispatch `proto-release.yml` from one. The version on npm has to be the one in `master`'s `packages/proto`, because that is what every Baileys PR builds and tests against.
-- **Within a major, nothing is dropped.** Types missing from a new revision keep their last known definition; a major removes them. Before decoding a removed type by hand in Baileys, check whether WhatsApp Web still handles it at all.
+Keeping up with WhatsApp Web, all under `scripts/wa/`:
+
+- `npm run wa:update` downloads the live bundle, diffs it against the last snapshot in `.wa-bundle/` and reports a verdict: `no-change`, `bump-only`, `bump-and-review`, `needs-work` or `blocked`. `-- --apply` bumps the pinned revision when the verdict allows it.
+- `npm run sync:proto` adds the fields and types the bundle declares but `WAProto/` lacks. It is additive and idempotent.
+- `npm run verify:proto` round-trips every bundle field through the encoder, and `npm run verify:mex` checks each w:mex call site against the persisted queries. Both fail loudly on drift.
+- `npm run sync:tokens` refreshes the WABinary token dictionaries in `src/Defaults/wap-dict.ts` from the bundle.
+- `npm run proto:update` runs the whole chain, then refreshes the version file.
+
+Field renames count as breakage: protobufjs encodes and decodes by field name, so a rename silently drops the field at runtime. The pipeline is ported from elaina-baileys (see `NOTICE`).
 
 ### Documentation (`docs/`)
 
@@ -110,7 +86,7 @@ Node ≥ 20 (enforced by `engines` and `preinstall`).
 | Unit + integration tests | `pnpm test` |
 | End-to-end tests | `pnpm test:e2e` (requires the bartender mock server, see below) |
 | Run the example | `pnpm example` |
-| Regenerate protobufs | `pnpm --filter protococktail generate` |
+| Update protobufs + client data | `npm run proto:update` |
 | Validate the docs site | `cd docs && mint validate` |
 | Check docs links | `cd docs && mint broken-links` |
 | Audit deps | `pnpm audit` |

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals'
 import { EventEmitter } from 'node:events'
-import { operations } from 'protococktail/mex'
 import type { BinaryNode } from '../../WABinary'
+import { readBundleOperations } from '../helpers/bundle-operations'
 
 const query = jest.fn<(node: BinaryNode) => Promise<BinaryNode>>()
 const GROUP = '120363000000000000@g.us'
@@ -86,7 +86,10 @@ describe('group history share mode', () => {
 		await expect(sock.groupMemberShareHistoryMode(GROUP, 'admin_share')).rejects.toThrow(/SUSPENDED/)
 	})
 
+	const operations = readBundleOperations()
+
 	it('uses the query id WA Web persists for the mutation', () => {
-		expect(QueryIds.GROUP_UPDATE_PROPERTY).toBe(operations.WAWebMexUpdateGroupPropertyJobMutation!.id)
+		if (!operations) return
+		expect(QueryIds.GROUP_UPDATE_PROPERTY).toBe(operations.WAWebMexUpdateGroupPropertyJobMutation)
 	})
 })

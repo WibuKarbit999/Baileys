@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals'
 import { readFileSync } from 'fs'
 import { dirname, join } from 'path'
-import type { proto } from '../../../WAProto/index.js'
 import { fileURLToPath } from 'url'
+import type { proto } from '../../../WAProto/index.js'
 import { AbstractSocketClient } from '../../Socket/Client/types'
 import type { WAMessage, WAMessageKey } from '../../Types'
 import type { BinaryNode } from '../../WABinary'
@@ -43,9 +43,7 @@ const { MessageSecretStore } = await import('../../Utils/message-secret-store')
 
 type BotVector = { name: string; msgId: string; targetSender: string; secret: string; envelope: string }
 const here = dirname(fileURLToPath(import.meta.url))
-const kat: { bot: BotVector[] } = JSON.parse(
-	readFileSync(join(here, '../../../../core/test/fixtures/message-secret-kat.json'), 'utf8')
-)
+const kat: { bot: BotVector[] } = JSON.parse(readFileSync(join(here, '../fixtures/message-secret-kat.json'), 'utf8'))
 const vector = kat.bot.find(v => v.name === 'bot-reply-pn')!
 
 const ME_ID = '15550000001:1@s.whatsapp.net'

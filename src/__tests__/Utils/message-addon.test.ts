@@ -4,8 +4,8 @@ import { EventEmitter } from 'events'
 import { readFileSync } from 'fs'
 import { dirname, join } from 'path'
 import P from 'pino'
-import { proto } from '../../../WAProto/index.js'
 import { fileURLToPath } from 'url'
+import { proto } from '../../../WAProto/index.js'
 import type { BaileysEventEmitter, WAMessage, WAMessageKey } from '../../Types'
 import { initAuthCreds } from '../../Utils/auth-utils'
 import {
@@ -55,7 +55,7 @@ type BotVector = {
 
 const here = dirname(fileURLToPath(import.meta.url))
 const kat: { addon: AddonVector[]; bot: BotVector[] } = JSON.parse(
-	readFileSync(join(here, '../../../../core/test/fixtures/message-secret-kat.json'), 'utf8')
+	readFileSync(join(here, '../fixtures/message-secret-kat.json'), 'utf8')
 )
 
 const b = (hex: string) => Buffer.from(hex, 'hex')

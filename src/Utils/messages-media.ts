@@ -6,9 +6,9 @@ import { createReadStream, createWriteStream, promises as fs, WriteStream } from
 import type { Agent } from 'https'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { proto } from '../../WAProto/index.js'
 import { pipeline, Readable, Transform } from 'stream'
 import { URL } from 'url'
+import { proto } from '../../WAProto/index.js'
 import {
 	DEFAULT_ORIGIN,
 	MEDIA_HKDF_INFO_OVERRIDES,
@@ -335,9 +335,17 @@ export async function getAudioWaveform(buffer: Buffer | string | Readable, logge
 			audioData = await toBuffer(buffer)
 		}
 
+		// audio-decode (2.x) does `new Uint8Array(buf.buffer)` and drops byteOffset/byteLength, so a
+		// Buffer that happens to be a view into a larger pool (Buffer.concat under Jest) decodes as
+		// garbage. Hand it an exact-length copy whenever the view does not cover its whole ArrayBuffer.
+		const decodeInput =
+			audioData.byteOffset === 0 && audioData.byteLength === audioData.buffer.byteLength
+				? audioData
+				: new Uint8Array(audioData)
+
 		// audio-decode 2.x returns an AudioBuffer; 3.x and later return { channelData, sampleRate }
 		const decoded: { getChannelData?: (channel: number) => Float32Array; channelData?: Float32Array[] } =
-			await decoder(audioData)
+			await decoder(decodeInput as unknown as Uint8Array)
 		const rawData =
 			typeof decoded?.getChannelData === 'function' ? decoded.getChannelData(0) : decoded?.channelData?.[0]
 		if (!rawData?.length) {

@@ -2,7 +2,7 @@ import { proto } from '../../WAProto/index.js'
 
 const { AssociationType } = proto.MessageAssociation
 
-// The published protococktail schema predates the last six values. Its
+// The vendored WAProto schema predates the last six values. Its
 // protobufjs codec can still write and read them as integer enum values.
 type NewerAssociationTypeName =
 	| 'POLL_ADD_OPTION'

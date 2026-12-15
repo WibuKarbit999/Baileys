@@ -1,6 +1,6 @@
-import { proto } from '../../WAProto/index.js'
 import type { Readable } from 'stream'
 import type { URL } from 'url'
+import { proto } from '../../WAProto/index.js'
 import type { MediaType } from '../Defaults'
 import type { BinaryNode } from '../WABinary'
 import type { GroupMetadata } from './GroupMetadata'
@@ -19,7 +19,7 @@ export { proto as WAProto }
 export type { WAMessageAssociationType } from './MessageAssociation'
 /**
  * `Message.PollAddOptionMessage` (Message field 121 in WhatsApp Web): an option added to a
- * poll after it was created. protococktail does not ship it yet, so Baileys codes it by hand
+ * poll after it was created. WAProto does not declare it yet, so Baileys codes it by hand
  * where it reads one (group history bundles).
  */
 export type PollAddOptionMessage = {
@@ -116,14 +116,7 @@ export type MessageWithContextInfo =
 export type DownloadableMessage = { mediaKey?: Uint8Array | null; directPath?: string | null; url?: string | null }
 
 export type MessageReceiptType =
-	| 'read'
-	| 'read-self'
-	| 'hist_sync'
-	| 'peer_msg'
-	| 'sender'
-	| 'inactive'
-	| 'played'
-	| undefined
+	'read' | 'read-self' | 'hist_sync' | 'peer_msg' | 'sender' | 'inactive' | 'played' | undefined
 
 export type MediaConnInfo = {
 	auth: string

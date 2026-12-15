@@ -17,10 +17,10 @@
 	"main": "src/index.js",
 	"types": "src/index.d.ts",
 	"files": [
-		"src/**/*.js",
-		"src/**/*.d.ts",
+		"src/**/**",
+		"src/**/**s",
 		"WAProto/index.js",
-		"WAProto/index.d.ts",
+		"WAProto/index.ts",
 		"engine-requirements.js"
 	],
 	"scripts": {
